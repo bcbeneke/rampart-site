@@ -566,3 +566,6 @@ html:has(body.woven) { scroll-padding-bottom: 0; }
 .woven .analytics-toggle:focus-visible { outline: 2px solid var(--violet-ink); outline-offset: 4px; border-radius: 6px; }
 .woven .analytics-status { margin: 0; color: var(--ink-2); font-size: 0.9375rem; }
 @media (prefers-reduced-motion: reduce) { .woven :is(.analytics-switch, .analytics-switch::after) { transition: none; } }
+
+/* A single card left in the engine row spans the whole row. */
+.woven .parts-row > .part:only-child { grid-column: 1 / -1; }
