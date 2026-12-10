@@ -5,7 +5,7 @@
   var W = 1344, MIN = 0.6, userPaused = false, onScreen = true;
   function fit() { root.style.setProperty('--dc-s', Math.max(MIN, Math.min(1, stage.clientWidth / W))); }
   if ('ResizeObserver' in window) new ResizeObserver(fit).observe(stage); fit();
-  function sync() { canvas.classList.toggle('dc-still', userPaused || !onScreen || document.hidden); }
+  function sync() { root.classList.toggle('dc-still', userPaused || !onScreen || document.hidden); }
   btn.addEventListener('click', function () {
     userPaused = !userPaused; root.classList.toggle('is-paused-user', userPaused);
     btn.setAttribute('aria-label', userPaused ? 'Play animation' : 'Pause animation'); sync();
@@ -24,7 +24,7 @@
             out: 17.6, reset: 18.05, back: 18.5, loop: 18.6 };
   var CARD_AT = [0, T.card2, T.card3, T.card4];
   var STOP = [4.05, 7.7, 9.9, 14.0];   // where a step button lands: that card with its moment finished
-  var CPS = 24, COUNT_DUR = 0.8;
+  var CPS = 36, COUNT_DUR = 0.8;   // replays type the request in about 2.3 s
 
   function setup(root) {
     if (root.__rpx) return; root.__rpx = true;
@@ -47,6 +47,7 @@
     var typeEnd = tt;
 
     var t = 0, last = null, raf = 0, running = false, userPaused = false, onScreen = true, lastN = -1, lastFront = -1;
+    var firstPass = true;   // the first card opens with the whole request; typing only on replays
 
     function on(cls, v) { root.classList.toggle(cls, v); }
     function apply() {
@@ -58,9 +59,9 @@
         lastFront = front;
       }
       var n = 0;
-      if (live) { while (n < times.length && times[n] <= t) n++; }
+      if (live) { if (firstPass) n = times.length; else while (n < times.length && times[n] <= t) n++; }
       if (n !== lastN) { textNode.nodeValue = text.slice(0, n); lastN = n; }
-      typed.classList.toggle('is-typing', t >= T.type - 0.05 && t < typeEnd + 0.12);
+      typed.classList.toggle('is-typing', !firstPass && t >= T.type - 0.05 && t < typeEnd + 0.12);
       on('rpx-sent', live && t >= T.card2 - 0.2);
       on('rpx-qon', live && t >= T.q);
       on('rpx-hov', live && t >= T.hov);
@@ -76,7 +77,7 @@
       });
     }
     function frame(now) {
-      if (last !== null) t = (t + Math.min(0.1, (now - last) / 1000)) % T.loop;
+      if (last !== null) { var nt = t + Math.min(0.1, (now - last) / 1000); if (nt >= T.loop) firstPass = false; t = nt % T.loop; }
       last = now; apply(); raf = requestAnimationFrame(frame);
     }
     function play() { if (running) return; running = true; last = null; root.classList.remove('is-paused'); raf = requestAnimationFrame(frame); }

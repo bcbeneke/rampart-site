@@ -46,7 +46,39 @@
     requestAnimationFrame(() => focusSection(target));
   });
 
+  // Tap outside closes the drawer on every page, including those without the index.
+  document.addEventListener("pointerdown", (event) => {
+    if (!drawer.hidden && !header.contains(event.target)) closeDrawer();
+  });
+
+  // Dropdowns open under their own button; nudge one back inside the viewport if it would overflow.
+  header.addEventListener("click", (event) => {
+    if (!event.target.closest(".menu-btn")) return;
+    requestAnimationFrame(() => {
+      header.querySelectorAll(".panel").forEach((panel) => {
+        panel.style.left = "";
+        if (panel.hidden) return;
+        const over = panel.getBoundingClientRect().right - (document.documentElement.clientWidth - 16);
+        if (over > 0) panel.style.left = (-8 - over) + "px";
+      });
+    });
+  });
+
   const index = document.querySelector(".woven-index");
+  if (!index) return;
+
+  // Phones: the same page index, inside the menu drawer.
+  const drawerWrap = drawer.querySelector(".wrap");
+  if (drawerWrap && !drawer.querySelector(".drawer-index")) {
+    const copy = document.createElement("details");
+    copy.className = "drawer-index";
+    copy.innerHTML = "<summary>On this page</summary>";
+    const ol = index.querySelector("ol").cloneNode(true);
+    ol.removeAttribute("id");
+    ol.hidden = false;
+    copy.append(ol);
+    drawerWrap.prepend(copy);
+  }
   const trigger = index.querySelector("button");
   const list = index.querySelector("ol");
   const wide = window.matchMedia("(min-width: 1620px)");
@@ -140,7 +172,6 @@
   });
   document.addEventListener("pointerdown", (event) => {
     if (!wide.matches && !list.hidden && !index.contains(event.target)) openIndex(false);
-    if (!drawer.hidden && !header.contains(event.target)) closeDrawer();
   });
   wide.addEventListener("change", () => openIndex(wide.matches));
   list.addEventListener("scroll", schedule, { passive: true });
