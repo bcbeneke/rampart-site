@@ -2,14 +2,14 @@
    unfurls in the left margin. Each entry appears only once the opening screen has
    scrolled up past it, so it never sits over the hero. Past and later sections fold
    to their number; the current section and the next two show their names. Below
-   1100px the existing pill index in woven.js is used instead. */
+   961px the existing pill index in woven.js is used instead. */
 (() => {
   const source = document.getElementById("page-index");
   if (!source) return;
   const header = document.querySelector(".top");
   const opening = document.querySelector(".home-opening") || document.getElementById("top");
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const roomy = window.matchMedia("(min-width: 1100px)");
+  const roomy = window.matchMedia("(min-width: 961px)");
 
   const items = Array.from(source.querySelectorAll("a")).map((a) => ({
     id: a.hash.slice(1),
@@ -29,6 +29,7 @@
   nav.append(ol);
   document.body.append(nav);
   const lis = Array.from(ol.children);
+  const bands = Array.from(document.querySelectorAll(".band--violet"));
   const links = lis.map((li) => li.firstElementChild);
 
   let tops = [];
@@ -53,7 +54,11 @@
     const clearFrom = opening.getBoundingClientRect().bottom;
     const listTop = ol.getBoundingClientRect().top;
     let shown = 0;
+    // Over the violet band, an entry drops its light ground and turns light itself.
+    const bandRects = bands.map((band) => band.getBoundingClientRect());
     lis.forEach((li, k) => {
+      const r = li.getBoundingClientRect(), mid = (r.top + r.bottom) / 2;
+      li.classList.toggle("is-band", bandRects.some((b) => b.top <= mid && b.bottom >= mid));
       const on = clearFrom <= listTop + li.offsetTop + 4;
       li.classList.toggle("is-on", on);
       li.inert = !on;

@@ -353,23 +353,17 @@ html:has(body.woven) { scroll-padding-bottom: 0; }
 @keyframes woven-flow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes woven-flow-vertical { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 
-.woven .contact-direct { margin-block-start: 25px; }
-/* The form is always shown; the separate email button is redundant beside it. */
-.woven .talk-grid:has(.form) .contact-direct { display: none; }
 .woven .form[hidden], .woven .contact-done[hidden] { display: none; }
+/* F25: fields in a row line up at the top, so an error under one doesn't push its neighbour. */
+.woven .form { align-items: start; }
+.woven .fld { align-content: start; }
 .woven .fld .hint { margin-block-start: -4px; color: var(--muted); font-size: 0.875rem; line-height: 1.4; }
+.woven .partner-note { margin-block-start: 18px; max-inline-size: 44ch; color: var(--ink-2); font-size: 1rem; line-height: 1.5; }
 .woven .contact-done { display: grid; gap: 16px; align-content: start; padding-block-start: 4px; }
 .woven .contact-done h3 { font: 600 clamp(1.5rem, 2.2vw, 1.875rem)/1.15 var(--display); letter-spacing: -0.015em; color: var(--ink); text-wrap: balance; }
 .woven .contact-done h3:focus { outline: none; }
 .woven .contact-done > p { max-width: 52ch; color: var(--ink-2); font-size: 1.0625rem; line-height: 1.5; }
-.woven .contact-done .contact-done-note { color: var(--muted); font-size: 0.9375rem; }
-.woven .contact-done-note a { color: var(--violet-ink); font-weight: 600; }
-.woven .contact-done-msg { margin-block-start: 8px; padding: 16px 18px; border: 1px solid var(--rule); border-radius: 4px; background: var(--card); color: var(--ink-2); font: 400 0.875rem/1.55 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 14rem; overflow: auto; }
-.woven .contact-done-msg:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
-.woven .contact-done-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-block-start: 8px; }
-.woven .contact-done-edit { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--violet-ink); font: 600 0.9375rem/1 var(--text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.woven .contact-done-edit:hover { color: var(--ink); }
-@media (max-width: 560px) { .woven .contact-done-actions .btn { flex: 1 1 100%; } }
+.woven .contact-done a { color: var(--violet-ink); font-weight: 600; }
 
 /* Controls stay anchored as their contents open or close. Exiting content is inert. */
 .js .woven .panel { animation: none; }
@@ -518,7 +512,7 @@ html:has(body.woven) { scroll-padding-bottom: 0; }
 .dc.is-paused-user .dc-toggle .dc-i-play { display: block; }
 .dc-fl{position:absolute;left:0;top:0;width:20px;height:20px;border-radius:50%;box-shadow:0 0 0 2px #fff,0 2px 6px rgba(50,20,80,.28);offset-anchor:50% 50%;offset-rotate:0deg}
 .dc-us{background:linear-gradient(#3C3B6E,#3C3B6E) 0 0/50% 54% no-repeat,repeating-linear-gradient(#B22234 0 7.7%,#fff 0 15.4%)}.dc-ca{background:radial-gradient(circle,#D52B1E 0 3.5px,transparent 4px),linear-gradient(90deg,#D52B1E 0 26%,#fff 0 74%,#D52B1E 0)}
-.dc-de{background:linear-gradient(#000 0 33.4%,#DD0000 0 66.7%,#FFCE00 0)}.dc-fr{background:linear-gradient(90deg,#0055A4 0 33.4%,#fff 0 66.7%,#EF4135 0)}.dc-jp{background:radial-gradient(circle,#BC002D 0 5.5px,#fff 6px)}
+.dc-de{background:linear-gradient(#000 0 33.4%,#DD0000 0 66.7%,#FFCE00 0)}.dc-fr{background:linear-gradient(90deg,#0055A4 0 33.4%,#fff 0 66.7%,#EF4135 0)}.dc-ie{background:linear-gradient(90deg,#169B62 0 33.4%,#fff 0 66.7%,#FF883E 0)}.dc-jp{background:radial-gradient(circle,#BC002D 0 5.5px,#fff 6px)}
 .dc-in{background:radial-gradient(circle,#000080 0 2.5px,transparent 3px),linear-gradient(#FF9933 0 33.4%,#fff 0 66.7%,#138808 0)}.dc-se{background:linear-gradient(90deg,transparent 0 30%,#FECC02 0 46%,transparent 0),linear-gradient(transparent 0 41%,#FECC02 0 59%,transparent 0),#006AA7}
 .dc-no{background:linear-gradient(90deg,transparent 0 33%,#00205B 0 43%,transparent 0),linear-gradient(transparent 0 45%,#00205B 0 55%,transparent 0),linear-gradient(90deg,transparent 0 28%,#fff 0 48%,transparent 0),linear-gradient(transparent 0 40%,#fff 0 60%,transparent 0),#BA0C2F}
 .dc-dk{background:linear-gradient(90deg,transparent 0 30%,#fff 0 44%,transparent 0),linear-gradient(transparent 0 43%,#fff 0 57%,transparent 0),#C8102E}
@@ -845,6 +839,8 @@ html:has(body.woven) { scroll-padding-bottom: 0; }
   /* The event stream overlaps the app's lower right, like a panel docked to it. */
   .pm--brand { gap: 0; }
   .pm--brand .pm-app { margin-inline-end: 12%; }
+  /* F37: the engine caption sits on the left, clear of the overlapping event card. */
+  .pm--brand .pm-under { text-align: start; inline-size: 30%; }
   .pm--brand .pm-stream { justify-self: end; inline-size: 66%; margin-block-start: -56px; position: relative; z-index: 1; }
   .pm--brand figcaption { margin-block-start: 14px; }
 }
@@ -981,8 +977,8 @@ html:has(body.woven) { scroll-padding-bottom: 0; }
 /* How We AI: the three columns share one heading row and one rule; #data and #golive read as its worked examples. */
 @supports (grid-template-rows: subgrid) {
   @media (min-width: 901px) {
-    .woven .trio { grid-template-rows: auto auto; }
-    .woven .trio > li { grid-row: span 2; grid-template-rows: subgrid; gap: 18px; }
+    .woven .trio { grid-template-rows: auto auto auto; }
+    .woven .trio > li { grid-row: span 3; grid-template-rows: subgrid; gap: 18px; }
     .woven .trio h3 { display: flex; align-items: flex-end; }
   }
 }
@@ -1052,7 +1048,7 @@ html:has(body.woven) { scroll-padding-bottom: 0; }
 
 /* ---------- Page index, option C: unfurls in the left margin (index-unfurl.js) ---------- */
 .ix-unfurl { display: none; }
-@media (min-width: 1100px) {
+@media (min-width: 961px) {
   /* The pill index is for narrower screens only. */
   body.woven .woven-index { display: none !important; }
   /* Room for the list: everything after the opening screen moves in from the left margin. */
@@ -1077,7 +1073,7 @@ html:has(body.woven) { scroll-padding-bottom: 0; }
   }
   .ix-unfurl a::before { content: ""; position: absolute; inset-block: 4px; inset-inline-start: 0; inline-size: 2px; border-radius: 2px; background: var(--rule); transition: background 200ms var(--ease); }
   .ix-unfurl .ix-n { font: 500 0.6875rem/1 var(--mono); letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
-  .ix-unfurl .ix-l { font: 500 0.875rem/1.25 var(--text); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; transition: opacity 200ms var(--ease); }
+  .ix-unfurl .ix-l { font: 500 0.875rem/1.25 var(--text); padding-block: 4px; text-wrap: balance; transition: opacity 200ms var(--ease); }
   /* Folded: past and later sections show only their number. */
   .ix-unfurl [data-pos="past"] .ix-l, .ix-unfurl [data-pos="later"] .ix-l { opacity: 0; }
   .ix-unfurl [data-pos="past"] .ix-n { color: var(--violet); }
@@ -1099,3 +1095,69 @@ html:has(body.woven) { scroll-padding-bottom: 0; }
 /* Contact form errors (contact.js): red sentence with a working email link. */
 .woven .status.is-error { color: var(--red); }
 .woven .status a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+
+/* F15: the problem section's closing line is a statement, not a quotation. */
+.woven .quote .statement { margin: 0; font: 700 clamp(2rem, 3.8vw, 3.5rem)/1.14 var(--display); letter-spacing: -0.035em; text-wrap: balance; color: var(--ink); }
+.woven .quote .statement em { font-style: normal; color: var(--violet-ink); }
+
+/* F7: compact security block on the Enterprise page. */
+@media (min-width: 901px) { .woven .grid3--four { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 32px; } }
+.woven .grid3--four h3 { font: 700 1.1875rem/1.25 var(--display); letter-spacing: -0.02em; }
+.woven .sec-more { margin-block-start: 28px; }
+.woven .sec-more .aside-link { display: inline-flex; align-items: center; gap: 8px; min-block-size: 44px; color: var(--violet); font-weight: 650; text-decoration: none; }
+.woven .sec-more .aside-link svg { inline-size: 16px; block-size: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.woven .sec-more .aside-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* F28: How We AI item labels in the text face, Title Case (no mono caps). */
+.woven .trio dt { font: 650 1.0625rem/1.3 var(--text); letter-spacing: 0; text-transform: none; color: var(--ink); }
+/* F10: two items per column show; the rest open under "More". */
+.woven .trio-more > summary { display: inline-flex; align-items: center; gap: 8px; min-block-size: 44px; cursor: pointer; list-style: none; color: var(--violet); font: 650 0.9375rem/1 var(--text); }
+.woven .trio-more > summary::-webkit-details-marker { display: none; }
+.woven .trio-more > summary::after { content: ""; inline-size: 7px; block-size: 7px; border-inline-end: 1.5px solid currentColor; border-block-end: 1.5px solid currentColor; rotate: 45deg; translate: 0 -2px; transition: rotate 170ms var(--ease); }
+.woven .trio-more[open] > summary::after { rotate: 225deg; translate: 0 2px; }
+.woven .trio-more[open] > summary { margin-block-end: 10px; }
+.woven .trio-more > summary:hover { text-decoration: underline; text-underline-offset: 4px; }
+.woven .trio-more > summary:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+
+/* F12: the three One columns share one shape; the engine's detail sits in its own row below. */
+.woven .ones-detail { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 32px; margin-block-start: clamp(32px, 4vw, 48px); }
+.woven .ones-detail > li { display: grid; align-content: start; gap: 6px; padding-block: 18px 8px; border-block-start: 1px solid var(--on-violet-rule); }
+.woven .ones-detail b { font-weight: 650; color: var(--on-violet); }
+.woven .ones-detail span { color: var(--on-violet-2); font-size: 0.9375rem; line-height: 1.5; text-wrap: pretty; }
+@media (max-width: 1100px) { .woven .ones-detail { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .woven .ones-detail { grid-template-columns: minmax(0, 1fr); } }
+
+/* F8: the diagram is drawn at 1344px and scaled down; larger labels keep them near 12px on laptops. */
+.dc-canvas [style*="font-size: 13px"] { font-size: 16px !important; }
+.dc-canvas [style*="font-size: 14px"] { font-size: 16px !important; }
+.dc-canvas [style*="font-size: 15px"] { font-size: 17px !important; }
+.dc-canvas [style*="font-size: 17px"] { font-size: 19px !important; }
+
+/* F20: Rampart is its own actor: a violet outline, distinct from AI (violet fill), You (ink outline), and People (ink fill). */
+.woven .tag--rampart { background: var(--card); border: 1.5px solid var(--violet); color: var(--violet-ink); }
+
+/* F27: hero strip cells link to their sections. */
+.woven .bar--equal > li:has(> a) { padding: 0; }
+.woven .bar--equal > li > a { display: block; block-size: 100%; padding: 15px 14px; color: inherit; text-decoration: none; transition: background-color 160ms var(--ease); }
+@media (min-width: 961px) { .woven .home-opening .bar--equal > li > a { padding: clamp(12px, 1.7svh, 18px) 18px; } }
+.woven .bar--equal > li > a:hover { background: color-mix(in oklch, var(--ink) 82%, var(--violet)); }
+.woven .bar--equal > li > a:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.woven .bar--equal > li > a:focus-visible { outline: 2px solid var(--on-violet); outline-offset: -4px; }
+
+/* F31: footer links get a full tap height on phones. */
+@media (max-width: 640px) {
+  .woven .foot ul { gap: 0; }
+  .woven .foot ul a { display: inline-flex; align-items: center; min-block-size: 44px; }
+}
+
+/* F35: over the violet band, index entries drop their ground and turn light. */
+@media (min-width: 961px) {
+  .ix-unfurl li.is-band { background: transparent; backdrop-filter: none; }
+  .ix-unfurl li.is-band a { color: var(--on-violet-2); }
+  .ix-unfurl li.is-band a::before { background: var(--on-violet-rule); }
+  .ix-unfurl li.is-band .ix-n, .ix-unfurl li.is-band[data-pos="past"] .ix-n { color: var(--on-violet-2); }
+  .ix-unfurl li.is-band[data-pos="now"] a { color: var(--on-violet); }
+  .ix-unfurl li.is-band[data-pos="now"] a::before { background: var(--on-violet); }
+  .ix-unfurl li.is-band[data-pos="now"] .ix-n { color: var(--on-violet); }
+  .ix-unfurl li.is-band a:focus-visible { outline-color: var(--on-violet); }
+}

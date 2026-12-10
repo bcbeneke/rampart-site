@@ -127,7 +127,8 @@
     btn.type = 'button'; btn.className = 'pm-toggle'; btn.setAttribute('aria-label', 'Pause animation'); btn.innerHTML = PAUSE + PLAY;
     meta.appendChild(btn);
 
-    var t = 0, last = null, raf = 0, running = false, userPaused = false, onScreen = true;
+    // F14: open on the finished state and hold it for 3 s, then loop the story from its start.
+    var t = Math.max(0, OUT - 3), last = null, raf = 0, running = false, userPaused = false, onScreen = true;
     function apply() {
       story.render(t >= RESET ? 0 : t);
       fig.classList.toggle('pm-out', t >= OUT);
