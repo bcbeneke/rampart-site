@@ -1061,7 +1061,8 @@ html:has(body.woven) { scroll-padding-bottom: 0; }
      and grows downward as entries appear. */
   .ix-unfurl li {
     padding-inline: 6px 12px; background: color-mix(in oklch, var(--paper) 62%, transparent); backdrop-filter: blur(12px) saturate(1.2);
-    opacity: 0; translate: -10px 0; transition: opacity 220ms var(--ease), translate 220ms var(--ease);
+    opacity: 0; translate: -10px 0;
+    transition: opacity 220ms var(--ease), translate 220ms var(--ease), background-color 200ms var(--ease), backdrop-filter 200ms var(--ease);
   }
   .ix-unfurl li:first-child { padding-block-start: 6px; border-start-start-radius: 6px; border-start-end-radius: 6px; }
   .ix-unfurl li:last-child { padding-block-end: 6px; border-end-start-radius: 6px; border-end-end-radius: 6px; }
@@ -1069,10 +1070,10 @@ html:has(body.woven) { scroll-padding-bottom: 0; }
   .ix-unfurl a {
     position: relative; display: grid; grid-template-columns: 26px 1fr; align-items: center;
     min-block-size: 26px; padding-inline-start: 12px; color: var(--ink-2); text-decoration: none;
-    transition: min-block-size 220ms var(--ease);
+    transition: min-block-size 220ms var(--ease), color 200ms var(--ease);
   }
   .ix-unfurl a::before { content: ""; position: absolute; inset-block: 4px; inset-inline-start: 0; inline-size: 2px; border-radius: 2px; background: var(--rule); transition: background 200ms var(--ease); }
-  .ix-unfurl .ix-n { font: 500 0.6875rem/1 var(--mono); letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+  .ix-unfurl .ix-n { font: 500 0.6875rem/1 var(--mono); letter-spacing: 0.04em; font-variant-numeric: tabular-nums; transition: color 200ms var(--ease); }
   .ix-unfurl .ix-l { font: 500 0.875rem/1.25 var(--text); padding-block: 4px; text-wrap: balance; transition: opacity 200ms var(--ease); }
   /* Folded: past and later sections show only their number. */
   .ix-unfurl [data-pos="past"] .ix-l, .ix-unfurl [data-pos="later"] .ix-l { opacity: 0; }
@@ -1090,7 +1091,11 @@ html:has(body.woven) { scroll-padding-bottom: 0; }
   .ix-unfurl a:hover .ix-l { text-decoration: underline; text-underline-offset: 0.2em; }
   .ix-unfurl a:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
 }
-@media (prefers-reduced-motion: reduce) { .ix-unfurl :is(li, a, .ix-l) { transition: none !important; } }
+/* Reduced motion: no slide or resize; fades and colour changes stay. */
+@media (prefers-reduced-motion: reduce) {
+  .ix-unfurl li { translate: none !important; transition-property: opacity, background-color, backdrop-filter !important; }
+  .ix-unfurl a { transition-property: color !important; }
+}
 
 /* Contact form errors (contact.js): red sentence with a working email link. */
 .woven .status.is-error { color: var(--red); }
@@ -1152,7 +1157,8 @@ html:has(body.woven) { scroll-padding-bottom: 0; }
 
 /* F35: over the violet band, index entries drop their ground and turn light. */
 @media (min-width: 961px) {
-  .ix-unfurl li.is-band { background: transparent; backdrop-filter: none; }
+  .ix-unfurl li.is-band { background-color: transparent; backdrop-filter: blur(0) saturate(1); }
+  /* Crossing the band edge is a 200 ms colour change, not a flip. */
   .ix-unfurl li.is-band a { color: var(--on-violet-2); }
   .ix-unfurl li.is-band a::before { background: var(--on-violet-rule); }
   .ix-unfurl li.is-band .ix-n, .ix-unfurl li.is-band[data-pos="past"] .ix-n { color: var(--on-violet-2); }
@@ -1161,3 +1167,110 @@ html:has(body.woven) { scroll-padding-bottom: 0; }
   .ix-unfurl li.is-band[data-pos="now"] .ix-n { color: var(--on-violet); }
   .ix-unfurl li.is-band a:focus-visible { outline-color: var(--on-violet); }
 }
+
+/* Contact result: the form and the thank-you share one grid cell. The form steps back
+   (120 ms, accelerating out) while the thank-you arrives from 100 ms (260 ms, decelerating in).
+   Reduced motion keeps the fades and drops the rise. */
+.woven .talk-grid > :is(.form, .contact-done) { grid-row: 2; grid-column: 1; }
+@media (min-width: 901px) { .woven .talk-grid > :is(.form, .contact-done) { grid-row: 1; grid-column: 2; } }
+.woven .form { transition: opacity 120ms cubic-bezier(0.4, 0, 1, 1), visibility 0s linear 120ms; }
+.woven .form.is-leaving { opacity: 0; visibility: hidden; }
+/* The spare height closes after the thank-you has settled (same timeline, 380 ms delay). */
+.woven .form.is-closing { overflow: hidden; transition: opacity 120ms cubic-bezier(0.4, 0, 1, 1), visibility 0s linear 120ms, block-size 240ms cubic-bezier(0.4, 0, 0.2, 1) 380ms; }
+.woven .contact-done { transition: opacity 260ms cubic-bezier(0.16, 1, 0.3, 1) 100ms, translate 260ms cubic-bezier(0.16, 1, 0.3, 1) 100ms; }
+@starting-style { .woven .contact-done:not([hidden]) { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  @starting-style { .woven .contact-done:not([hidden]) { opacity: 0; translate: 0 6px; } }
+}
+/* A send error fades in rather than popping. */
+.woven .status.is-error { animation: woven-fade-in 150ms cubic-bezier(0.16, 1, 0.3, 1); }
+/* Busy: the label swaps at once; the button eases into its own readable busy colours
+   (violet-deep on violet-soft, about 9:1) instead of dimming the whole control. */
+.woven .form .btn { transition: background-color 150ms var(--ease), border-color 150ms var(--ease), color 150ms var(--ease); }
+.woven .form .btn:disabled { opacity: 1; background: var(--violet-soft); border-color: var(--violet-line); color: var(--violet-deep); }
+/* The thank-you ends with a record of what arrived, in the product's event style. */
+.woven .record, .woven .contact-done > .record { max-inline-size: none; margin-block-start: 4px; padding-block-start: 12px; border-block-start: 1px solid var(--rule); color: var(--muted); font: 500 0.8125rem/1.5 var(--mono); overflow-wrap: anywhere; }
+.woven .record code { font: inherit; color: var(--violet-ink); }
+.woven .record-seg { white-space: nowrap; }
+@keyframes woven-fade-in { from { opacity: 0; } }
+
+/* The shared stylesheet zeroes every duration under reduced motion. These fades carry
+   state, so they come back here (no movement involved). */
+@media (prefers-reduced-motion: reduce) {
+  .woven .form { transition-duration: 120ms, 0s !important; transition-delay: 0s, 120ms !important; }
+  .woven .form .btn { transition-duration: 150ms !important; }
+  .woven .contact-done { transition-duration: 260ms !important; transition-delay: 100ms !important; }
+  .woven .status.is-error { animation-duration: 150ms !important; }
+  .ix-unfurl li { transition-duration: 220ms, 200ms, 200ms !important; }
+  .ix-unfurl a, .ix-unfurl a::before, .ix-unfurl .ix-n { transition-duration: 200ms !important; }
+}
+
+/* 404: one line in the site's voice, the missed address as a record, and a way back. */
+.woven .nf { padding-block: clamp(64px, 9vw, 128px) clamp(80px, 10vw, 144px); }
+.woven .nf h1 { max-inline-size: 15ch; font: 700 clamp(2.5rem, 6vw, 4.75rem)/1 var(--display); letter-spacing: -0.035em; text-wrap: balance; color: var(--ink); }
+.woven .nf .lead { max-inline-size: 52ch; margin-block-start: 22px; }
+.woven .nf .record { inline-size: fit-content; max-inline-size: 100%; margin-block-start: 28px; }
+.woven .nf-links { display: grid; max-inline-size: 640px; margin-block-start: clamp(36px, 5vw, 56px); border-block-start: 1px solid var(--ink); }
+.woven .nf-links a { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-block-size: 56px; border-block-end: 1px solid var(--rule); color: var(--ink); font: 600 1.125rem/1.3 var(--text); text-decoration: none; }
+.woven .nf-links a svg { flex: none; inline-size: 18px; block-size: 18px; fill: none; stroke: var(--violet); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.woven .nf-links a:hover { color: var(--violet-ink); }
+.woven .nf-links a:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+.woven main:focus { outline: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .woven .nf-links a svg { transition: translate 140ms var(--ease); }
+  .woven .nf-links a:hover svg { translate: 3px 0; }
+}
+
+/* "Choose One" reads as a prompt, like the text-field placeholders, until a choice is made. */
+.woven .form select:has(option[value=""]:checked) { color: var(--muted); }
+.woven .form select option { color: var(--ink); }
+
+
+/* ---------- Polish pass (2026-12-10): type hierarchy and consistency ---------- */
+/* Familjen is ~7% narrower than Arial Bold; a matched fallback stops headings re-wrapping on swap. */
+@font-face { font-family: "Familjen Fallback"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Bold"); font-weight: 700; size-adjust: 93%; }
+body.woven { --display: "Familjen Grotesk", "Familjen Fallback", "Hanken Grotesk", sans-serif; }
+
+/* The closing call to action sits below the page h1, at section-h2 size. */
+.woven .talk h2 { font-size: clamp(2.5rem, 4.4vw, 4.25rem); max-inline-size: 16ch; }
+/* Two-sentence headings break between sentences, never mid-sentence. */
+.woven h2 .sent { display: block; }
+/* The FAQ head lives in a narrow column; a smaller size keeps each sentence on one line. */
+.woven .faq-wrap .head h2 { font-size: clamp(2.25rem, 3.3vw, 3rem); max-inline-size: none; }
+.woven .faq summary { text-wrap: balance; }
+/* The statement under #problem steps down from its own h2. */
+.woven .quote .statement { font-size: clamp(1.75rem, 3vw, 2.75rem); }
+.woven .contact-done h3 { font-weight: 700; }
+
+/* Display tracking eases as the size drops. */
+.woven :is(.faq summary, .ones h3, .trio h3, .pair h3, .gov h3, .govern p:first-child, .bar-name) { letter-spacing: -0.015em; }
+@media (max-width: 640px) { .woven :is(h1, h2) { letter-spacing: -0.028em; } }
+
+/* One card-title role everywhere: Hanken 650, the same size as .points and .grid3 titles. */
+.woven :is(.steps h3, .grid3--four h3) { font: 650 clamp(1.125rem, 1.55vw, 1.35rem)/1.25 var(--text); letter-spacing: -0.012em; }
+/* The owner tag (You / AI / People) always sits on its own line under the step title. */
+.woven .steps h3 .tag { display: flex; inline-size: fit-content; margin: 8px 0 0; vertical-align: baseline; }
+/* Section leads sit a clear step above card titles and body. */
+.woven .head .lead { font-size: clamp(1.1875rem, 1.7vw, 1.5rem); }
+.woven .steps p { font-size: 1.0625rem; }
+
+/* Mono ships at 400 only: no synthesized bold in the mockups; the label face carries weight. */
+.woven :is(.pm, .feats b, .ix-n, .record) { font-synthesis-weight: none; }
+.woven :is(.feats b, .ix-n, .pm-stream code, .record) { font-weight: 400; }
+.woven .legal-caps { letter-spacing: 0.03em; }
+
+/* Narrow desktop (index gutter showing): four steps become two rows of two. */
+@media (min-width: 961px) and (max-width: 1180px) {
+  .woven .steps:not([style*="--n"]) { --n: 2; row-gap: 40px; }
+  .woven .steps:not([style*="--n"]) > li:nth-child(2n)::after { display: none; }
+}
+
+/* Touch targets: small inline links take a taller hit area without moving anything. */
+@media (max-width: 640px) {
+  .woven .notice a, .woven .chapter-tag a { padding-block: 10px; margin-block: -10px; }
+}
+
+/* Optimize (2026-12-10): the hero globe ships as AVIF in a <picture>. The wrapper steps out of
+   layout so the image keeps its grid placement and the `.hero > .hero-art` rules. */
+.woven .hero-art-pic { display: contents; }
+.woven .hero > .hero-art-pic > .hero-art { --hero-art-opacity: 0.58; }

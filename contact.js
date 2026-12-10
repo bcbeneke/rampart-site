@@ -18,6 +18,27 @@
   };
   const val = (id) => document.getElementById(id).value.trim();
 
+  // The message hint follows "You Are", so each visitor knows what is worth telling us.
+  const type = document.getElementById("f-type");
+  const hint = document.getElementById("f-msg-hint");
+  const HINTS = {
+    "An HCM or HRIS platform": "Your product, and the countries your customers ask for first.",
+    "A payroll provider or EOR": "The countries you run today, and roughly how many clients.",
+    "Interested in the Development Partner Program": "The countries you'd like to go live in first, and when.",
+    "Something else": "Tell us what you're working on.",
+  };
+  if (type && hint) {
+    const baseHint = hint.textContent;
+    const syncHint = (fade) => {
+      const next = HINTS[type.value] || baseHint;
+      if (hint.textContent === next) return;
+      hint.textContent = next;
+      if (fade && hint.animate) hint.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: "ease-out" });
+    };
+    type.addEventListener("change", () => syncHint(true));
+    syncHint(false);
+  }
+
   function check() {
     let first = null;
     for (const id of Object.keys(msgs)) {
@@ -40,11 +61,71 @@
     status.classList.add("is-error");
   }
 
+  // The button is as wide as its wider label from the start, so "Sending…" never resizes it.
+  const BUSY = "Sending…";
+  btn.textContent = BUSY;
+  const busyWidth = btn.getBoundingClientRect().width;
+  btn.innerHTML = btnHTML;
+  btn.style.minInlineSize = Math.ceil(Math.max(busyWidth, btn.getBoundingClientRect().width)) + "px";
+
+  // The label swaps at once; the busy colours ease in (CSS), so the press reads as a state change.
   function setBusy(busy) {
     btn.disabled = busy;
-    if (busy) btn.textContent = "Sending…";
+    if (busy) btn.textContent = BUSY;
     else btn.innerHTML = btnHTML;
     form.setAttribute("aria-busy", String(busy));
+  }
+
+  // The form and the thank-you share one grid cell. CSS fades the form out (120 ms, then
+  // visibility: hidden) while the panel fades in from 100 ms, so nothing below moves.
+  // The spare height closes on the same timeline, after the panel has settled (240 ms from
+  // 380 ms), then the form leaves the layout. Only the height that moves the page closes:
+  // down to the panel, or to the intro column when it shares the row (wide screens).
+  // Reduced motion: no height animation; the space closes only if it is off screen.
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+  function closeSpare() {
+    const done = () => { form.hidden = true; form.removeAttribute("style"); form.classList.remove("is-leaving", "is-closing"); };
+    const intro = form.parentElement.firstElementChild;
+    const sameRow = Math.abs(intro.getBoundingClientRect().top - form.getBoundingClientRect().top) < 2;
+    const target = Math.max(panel.offsetHeight, sameRow ? intro.offsetHeight : 0);
+    const from = form.offsetHeight;
+    if (from - target <= 1) { setTimeout(done, 380); return; }
+    if (calm.matches) {
+      if (form.getBoundingClientRect().bottom > window.innerHeight) setTimeout(done, 380);
+      return;
+    }
+    form.style.blockSize = from + "px";
+    form.classList.add("is-closing");
+    void form.offsetHeight;
+    form.style.blockSize = target + "px";
+    form.addEventListener("transitionend", (e) => { if (e.propertyName === "block-size") done(); });
+  }
+
+  function showDone() {
+    // The thank-you ends with a record of what arrived, in the product's own event style.
+    const record = document.createElement("p");
+    record.className = "record";
+    const code = document.createElement("code");
+    code.textContent = "contact.received";
+    const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
+    // Each separator travels with the value after it, so a wrapped line starts with "·"
+    // rather than ending on one.
+    record.append(code, ...[time, val("f-co"), val("f-type")].flatMap((v) => {
+      const seg = document.createElement("span");
+      seg.className = "record-seg";
+      seg.textContent = `· ${v}`;
+      return [" ", seg];
+    }));
+    panel.append(record);
+
+    form.inert = true;
+    form.setAttribute("aria-hidden", "true");
+    form.classList.add("is-leaving");
+    panel.hidden = false;
+    closeSpare();
+    const h = panel.querySelector("h3");
+    h.setAttribute("tabindex", "-1");
+    h.focus({ preventScroll: false });
   }
 
   form.addEventListener("submit", (e) => {
@@ -62,14 +143,7 @@
     })
       .then((r) => r.json().catch(() => ({})).then((d) => ({ ok: r.ok, d })))
       .then(({ ok, d }) => {
-        if (ok && d && d.ok) {
-          form.hidden = true;
-          panel.hidden = false;
-          const h = panel.querySelector("h3");
-          h.setAttribute("tabindex", "-1");
-          h.focus({ preventScroll: false });
-          return;
-        }
+        if (ok && d && d.ok) { showDone(); return; }
         setBusy(false);
         fail((d && d.error) ? String(d.error) : "Something went wrong.");
       })
