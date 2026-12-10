@@ -1095,3 +1095,7 @@ html:has(body.woven) { scroll-padding-bottom: 0; }
   .ix-unfurl a:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
 }
 @media (prefers-reduced-motion: reduce) { .ix-unfurl :is(li, a, .ix-l) { transition: none !important; } }
+
+/* Contact form errors (contact.js): red sentence with a working email link. */
+.woven .status.is-error { color: var(--red); }
+.woven .status a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }

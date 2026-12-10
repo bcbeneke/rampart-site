@@ -1,12 +1,16 @@
-// Contact form. With data-endpoint set, posts there. Without one, opens the
-// visitor's email app with the message filled in, then shows a confirmation
-// panel with copy buttons for visitors who have no email app set up.
+// Contact form. Sends the way rampartpay.com does: a JSON POST of
+// { email, company, role, message } to the site's own /api/contact Worker.
+// The thank-you panel appears only when the Worker answers { ok: true };
+// anything else shows the Worker's error (or a network message) with the email address.
 (() => {
   const form = document.getElementById("contact-form");
   if (!form) return;
   const TO = "hello@rampartpay.com";
+  const ENDPOINT = form.dataset.endpoint || "/api/contact";
   const status = document.getElementById("contact-status");
   const panel = document.getElementById("contact-done");
+  const btn = form.querySelector('button[type="submit"]');
+  const btnHTML = btn.innerHTML;
   const msgs = {
     "f-email": "Write a work email, like name@company.com.",
     "f-co": "Add your company name.",
@@ -26,73 +30,52 @@
     return first;
   }
 
-  function messageText() {
-    const lines = [
-      "Work email: " + val("f-email"),
-      "Company: " + val("f-co"),
-      "We are: " + val("f-type"),
-    ];
-    const where = val("f-msg");
-    if (where) lines.push("", "How you can help:", where);
-    return lines.join("\n");
+  // Status line: a sentence plus a working email link, built as nodes (no HTML strings).
+  function fail(sentence) {
+    status.replaceChildren(document.createTextNode(sentence + " Or email "));
+    const a = document.createElement("a");
+    a.href = "mailto:" + TO;
+    a.textContent = TO;
+    status.append(a, document.createTextNode("."));
+    status.classList.add("is-error");
   }
 
-  function showDone(viaEmailApp) {
-    panel.querySelector("[data-done-text]").textContent = messageText();
-    panel.querySelector("[data-done-mailapp]").hidden = !viaEmailApp;
-    form.hidden = true;
-    panel.hidden = false;
-    const h = panel.querySelector("h3");
-    h.setAttribute("tabindex", "-1");
-    h.focus({ preventScroll: false });
-  }
-
-  async function copy(text, btn) {
-    const label = btn.querySelector("span");
-    const was = label.textContent;
-    try {
-      await navigator.clipboard.writeText(text);
-      label.textContent = "Copied";
-    } catch (e) {
-      label.textContent = "Select and copy it above";
-    }
-    setTimeout(() => { label.textContent = was; }, 2200);
+  function setBusy(busy) {
+    btn.disabled = busy;
+    if (busy) btn.textContent = "Sending…";
+    else btn.innerHTML = btnHTML;
+    form.setAttribute("aria-busy", String(busy));
   }
 
   form.addEventListener("submit", (e) => {
     e.preventDefault();
+    status.replaceChildren();
+    status.classList.remove("is-error");
     const first = check();
-    if (first) { first.focus(); status.textContent = ""; return; }
+    if (first) { first.focus(); return; }
 
-    if (!form.dataset.endpoint) {
-      const subject = "Rampart: " + val("f-co");
-      location.href = "mailto:" + TO + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(messageText());
-      showDone(true);
-      return;
-    }
-
-    const btn = form.querySelector('button[type="submit"]');
-    btn.disabled = true;
-    status.textContent = "Sending…";
-    fetch(form.dataset.endpoint, { method: "POST", body: new FormData(form) })
-      .then((r) => {
-        if (r.ok) { status.textContent = ""; showDone(false); }
-        else status.textContent = "That didn't go through. Try again in a minute, or write to " + TO + ".";
+    setBusy(true);
+    fetch(ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: val("f-email"), company: val("f-co"), role: val("f-type"), message: val("f-msg") }),
+    })
+      .then((r) => r.json().catch(() => ({})).then((d) => ({ ok: r.ok, d })))
+      .then(({ ok, d }) => {
+        if (ok && d && d.ok) {
+          form.hidden = true;
+          panel.hidden = false;
+          const h = panel.querySelector("h3");
+          h.setAttribute("tabindex", "-1");
+          h.focus({ preventScroll: false });
+          return;
+        }
+        setBusy(false);
+        fail((d && d.error) ? String(d.error) : "Something went wrong.");
       })
-      .catch(() => { status.textContent = "That didn't go through. Check your connection and try again, or write to " + TO + "."; })
-      .finally(() => { btn.disabled = false; });
-  });
-
-  panel.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-copy]");
-    if (!btn) return;
-    if (btn.dataset.copy === "email") copy(TO, btn);
-    else copy(messageText(), btn);
-  });
-
-  panel.querySelector("[data-done-edit]").addEventListener("click", () => {
-    panel.hidden = true;
-    form.hidden = false;
-    document.getElementById("f-email").focus();
+      .catch(() => {
+        setBusy(false);
+        fail("That didn't go through. Check your connection and try again.");
+      });
   });
 })();
