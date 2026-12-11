@@ -50,16 +50,21 @@
     let current = 0;
     tops.forEach((top, k) => { if (top <= line) current = k; });
 
+    // Every position is read before anything is written, so a scroll frame costs one
+    // layout rather than one per entry.
     // Unfurl: an entry shows once the opening screen's bottom edge has passed above it.
     const clearFrom = opening.getBoundingClientRect().bottom;
     const listTop = ol.getBoundingClientRect().top;
-    let shown = 0;
     // Over the violet band, an entry drops its light ground and turns light itself.
     const bandRects = bands.map((band) => band.getBoundingClientRect());
-    lis.forEach((li, k) => {
+    const geo = lis.map((li) => {
       const r = li.getBoundingClientRect(), mid = (r.top + r.bottom) / 2;
-      li.classList.toggle("is-band", bandRects.some((b) => b.top <= mid && b.bottom >= mid));
-      const on = clearFrom <= listTop + li.offsetTop + 4;
+      return { band: bandRects.some((b) => b.top <= mid && b.bottom >= mid), on: clearFrom <= listTop + li.offsetTop + 4 };
+    });
+    let shown = 0;
+    lis.forEach((li, k) => {
+      const { band, on } = geo[k];
+      li.classList.toggle("is-band", band);
       li.classList.toggle("is-on", on);
       li.inert = !on;
       if (on) shown++;

@@ -1,0 +1,112 @@
+/* Rampart design tokens.
+   The one source for color, type, space, shape, depth, and motion. styles.css uses
+   these names only; a raw color, size, or corner in styles.css is a bug, except flag
+   colors and the partner's own colors in the HCM mockup, which are content. */
+
+:root {
+  /* ---------- Color: paper and ink ---------- */
+  --paper: oklch(97.7% 0.007 307);        /* page ground */
+  --paper-2: oklch(95% 0.017 306);        /* alternate band, table stripes */
+  --card: oklch(99.3% 0.004 307);         /* raised surfaces, fields, product screens */
+  --ink: oklch(17% 0.01 285);             /* headings, primary text */
+  --ink-2: oklch(33% 0.012 285);          /* body text */
+  --muted: oklch(47% 0.012 285);          /* secondary text, captions (6.4:1 on paper) */
+  --rule: oklch(86% 0.02 308);            /* hairlines and card edges (decorative) */
+  --rule-strong: oklch(70% 0.027 309);    /* control outlines that sit on a fill or shadow */
+  --field-line: oklch(60% 0.03 306);      /* text-field underline: 3:1 or better on paper */
+
+  /* ---------- Color: violet (the one brand hue) ---------- */
+  --violet: oklch(49% 0.17 304);          /* action, links, focus */
+  --violet-hover: oklch(42% 0.16 304);
+  --violet-deep: oklch(32% 0.105 306);    /* the band, the engine, dark labels */
+  --violet-ink: var(--violet);            /* violet text on light grounds */
+  --violet-soft: oklch(95% 0.026 307);    /* tinted fills, selection */
+  --violet-line: oklch(86% 0.045 306);    /* tinted edges */
+  --on-violet: oklch(100% 0 0);           /* text on the band */
+  --on-violet-2: oklch(92% 0.035 304);    /* secondary text on the band */
+  --on-violet-rule: oklch(70% 0.12 304);  /* rules on the band */
+
+  /* ---------- Color: status ---------- */
+  /* Red marks the seam: a problem, a failure, an error. Never a button, link, label, or decoration. */
+  --red: oklch(53% 0.16 25);
+  --red-ink: oklch(42% 0.13 27);          /* red text on red-soft */
+  --red-soft: oklch(95% 0.027 24);
+  --red-line: oklch(80% 0.075 25);
+  --error: oklch(50% 0.19 25);            /* form errors */
+  --ok: oklch(46% 0.11 155);              /* paid, matched, done */
+  --ok-soft: oklch(96% 0.025 158);
+  --ok-line: oklch(86% 0.05 158);
+  --wait-ink: oklch(45% 0.1 70);          /* pending, waiting on approval */
+  --wait-soft: oklch(96.5% 0.03 85);
+  --wait-line: oklch(87% 0.06 80);
+
+  /* ---------- Type: families ---------- */
+  --display: "Familjen Grotesk", "Familjen Fallback", "Hanken Grotesk", sans-serif;
+  --text: "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  /* The demo card takes the site faces. */
+  --rpx-sans: var(--text);
+  --rpx-display: var(--display);
+
+  /* ---------- Type: scale (nine sizes) ---------- */
+  --fs-display: clamp(2.875rem, 5.5vw, 5.5rem);    /* h1, every page            Familjen 700 */
+  --fs-headline: clamp(2.5rem, 4.4vw, 4.25rem);    /* h2, every section         Familjen 700 */
+  --fs-subhead: clamp(1.75rem, 2.5vw, 2.25rem);    /* sub-section, statement    Familjen 700 */
+  --fs-lead: clamp(1.1875rem, 1.7vw, 1.5rem);      /* lead paragraph (Hanken 400); small display heads (Familjen 700) */
+  --fs-title: clamp(1.125rem, 1.55vw, 1.35rem);    /* card and item titles      Hanken 650 */
+  --fs-body: 1.0625rem;                            /* running text              Hanken 400 */
+  --fs-small: 0.9375rem;                           /* controls, nav, labels, notes */
+  --fs-micro: 0.8125rem;                           /* tags, captions, hints, fine print */
+  --fs-label: 0.75rem;                             /* mono labels and numerals  JetBrains 400 */
+
+  /* Weights: two for text, one for display. */
+  --fw-text: 400;
+  --fw-strong: 650;
+  --fw-display: 700;
+
+  --lh-display: 0.94;
+  --lh-heading: 1.1;
+  --lh-title: 1.25;
+  --lh-ui: 1.3;
+  --lh-body: 1.6;
+
+  --ls-display: -0.04em;
+  --ls-heading: -0.02em;
+  --ls-title: -0.012em;
+  --ls-label: 0.08em;
+  --label: var(--fw-text) var(--fs-label)/var(--lh-ui) var(--mono);
+
+  /* ---------- Space ---------- */
+  --wrap: 1240px;
+  --gutter: clamp(20px, 4vw, 48px);
+  --sec: clamp(52px, 6vw, 92px);           /* section padding, top and bottom */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --target: 44px;                          /* smallest tap target */
+
+  /* ---------- Shape: four corners ---------- */
+  --r-ui: 4px;           /* buttons, fields, menus, panels, chips in product UI, the strip */
+  --r-card: 12px;        /* product screens: the mockups, the demo card, the engine block */
+  --r-pill: 999px;       /* tags, status chips, the floating index button */
+  --r-round: 50%;        /* dots, flags, icon buttons, step numbers */
+
+  /* ---------- Depth: three shadows, all from one plum ---------- */
+  --shade: 40 20 70;
+  --shadow-chip: 0 6px 18px -10px rgb(var(--shade) / 0.35), 0 1px 3px rgb(var(--shade) / 0.08);
+  --shadow-pop: 0 18px 40px -18px rgb(var(--shade) / 0.42), 0 2px 8px rgb(var(--shade) / 0.08);
+  --shadow-card: 0 24px 48px -28px rgb(var(--shade) / 0.38), 0 2px 6px rgb(var(--shade) / 0.06);
+  --shadow-dot: 0 0 0 2px var(--card), 0 1px 4px rgb(var(--shade) / 0.28);
+
+  /* ---------- Motion ---------- */
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);       /* settle */
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);       /* leave */
+  --dur-1: 140ms;                              /* hover, press */
+  --dur-2: 220ms;                              /* reveal, colour change */
+  --dur-3: 400ms;                              /* entrance */
+}

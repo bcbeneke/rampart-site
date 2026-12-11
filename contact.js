@@ -6,6 +6,11 @@
   const form = document.getElementById("contact-form");
   if (!form) return;
   const TO = "hello@rampartpay.com";
+  // The email line beside the form shows only when the form can't do its job: this script
+  // hides it on load (so it stays if the script never runs), and fail() puts the address
+  // under the Send button when a send doesn't go through.
+  const mail = document.querySelector(".talk .mail");
+  if (mail) mail.hidden = true;
   const ENDPOINT = form.dataset.endpoint || "/api/contact";
   const status = document.getElementById("contact-status");
   const panel = document.getElementById("contact-done");
@@ -17,6 +22,16 @@
     "f-type": "Choose the one that fits best.",
   };
   const val = (id) => document.getElementById(id).value.trim();
+  // Each rule matches what the /api/contact Worker accepts, checked on the trimmed value,
+  // so nothing the form lets through comes back as a server error.
+  const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const rules = {
+    "f-email": (v) => EMAIL.test(v),
+    "f-co": (v) => v !== "",
+    "f-type": (v) => v !== "",
+  };
+  // A send that hangs gives up after this long, so "Sending…" never stays forever.
+  const WAIT = 20000;
 
   // The message hint follows "You Are", so each visitor knows what is worth telling us.
   const type = document.getElementById("f-type");
@@ -24,8 +39,8 @@
   const HINTS = {
     "An HCM or HRIS platform": "Your product, and the countries your customers ask for first.",
     "A payroll provider or EOR": "The countries you run today, and roughly how many clients.",
-    "Interested in the Development Partner Program": "The countries you'd like to go live in first, and when.",
-    "Something else": "Tell us what you're working on.",
+    "Interested in the Development Partner Program": "The countries you’d like to go live in first, and when.",
+    "Something else": "Tell us what you’re working on.",
   };
   if (type && hint) {
     const baseHint = hint.textContent;
@@ -39,16 +54,27 @@
     syncHint(false);
   }
 
+  function mark(id, ok) {
+    document.getElementById(id).setAttribute("aria-invalid", ok ? "false" : "true");
+    document.getElementById(id + "-help").textContent = ok ? "" : msgs[id];
+  }
+
   function check() {
     let first = null;
     for (const id of Object.keys(msgs)) {
-      const el = document.getElementById(id);
-      const ok = el.checkValidity();
-      el.setAttribute("aria-invalid", ok ? "false" : "true");
-      document.getElementById(id + "-help").textContent = ok ? "" : msgs[id];
-      if (!ok && !first) first = el;
+      const ok = rules[id](val(id));
+      mark(id, ok);
+      if (!ok && !first) first = document.getElementById(id);
     }
     return first;
+  }
+
+  // A field marked wrong clears the moment it is fixed. Nothing is marked wrong while typing.
+  for (const id of Object.keys(msgs)) {
+    const el = document.getElementById(id);
+    const recheck = () => { if (el.getAttribute("aria-invalid") === "true" && rules[id](val(id))) mark(id, true); };
+    el.addEventListener("input", recheck);
+    el.addEventListener("change", recheck);
   }
 
   // Status line: a sentence plus a working email link, built as nodes (no HTML strings).
@@ -59,6 +85,16 @@
     a.textContent = TO;
     status.append(a, document.createTextNode("."));
     status.classList.add("is-error");
+  }
+
+  // What a failed send tells the visitor. Only a 400 carries the Worker's own wording (it is
+  // about what they typed); server-side failures get one plain sentence, so setup details
+  // such as "not configured" never reach the page.
+  function reason(code, d) {
+    if (code === 400 && d && d.error) return String(d.error);
+    if (code === 429) return "Too many tries in a short time. Wait a minute, then send again.";
+    if (code >= 500) return "We couldn’t send your message just now. Try again in a moment.";
+    return "Something went wrong.";
   }
 
   // The button is as wide as its wider label from the start, so "Sending…" never resizes it.
@@ -84,7 +120,8 @@
   // Reduced motion: no height animation; the space closes only if it is off screen.
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
   function closeSpare() {
-    const done = () => { form.hidden = true; form.removeAttribute("style"); form.classList.remove("is-leaving", "is-closing"); };
+    let closed = false;
+    const done = () => { if (closed) return; closed = true; form.hidden = true; form.removeAttribute("style"); form.classList.remove("is-leaving", "is-closing"); };
     const intro = form.parentElement.firstElementChild;
     const sameRow = Math.abs(intro.getBoundingClientRect().top - form.getBoundingClientRect().top) < 2;
     const target = Math.max(panel.offsetHeight, sameRow ? intro.offsetHeight : 0);
@@ -99,6 +136,8 @@
     void form.offsetHeight;
     form.style.blockSize = target + "px";
     form.addEventListener("transitionend", (e) => { if (e.propertyName === "block-size") done(); });
+    // transitionend can be skipped (a background tab, an interrupted transition): finish anyway.
+    setTimeout(done, 1000);
   }
 
   function showDone() {
@@ -108,12 +147,12 @@
     const code = document.createElement("code");
     code.textContent = "contact.received";
     const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
-    // Each separator travels with the value after it, so a wrapped line starts with "·"
-    // rather than ending on one.
+    // Each separator is held to the value after it by a no-break space, so a line never
+    // ends on "·", and a long value (a long company name) still wraps inside the panel.
     record.append(code, ...[time, val("f-co"), val("f-type")].flatMap((v) => {
       const seg = document.createElement("span");
       seg.className = "record-seg";
-      seg.textContent = `· ${v}`;
+      seg.textContent = `· ${v}`;
       return [" ", seg];
     }));
     panel.append(record);
@@ -130,26 +169,33 @@
 
   form.addEventListener("submit", (e) => {
     e.preventDefault();
+    if (form.getAttribute("aria-busy") === "true") return;
     status.replaceChildren();
     status.classList.remove("is-error");
     const first = check();
     if (first) { first.focus(); return; }
 
     setBusy(true);
+    const ctl = "AbortController" in window ? new AbortController() : null;
+    const timer = ctl && setTimeout(() => ctl.abort(), WAIT);
     fetch(ENDPOINT, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email: val("f-email"), company: val("f-co"), role: val("f-type"), message: val("f-msg") }),
+      signal: ctl ? ctl.signal : undefined,
     })
-      .then((r) => r.json().catch(() => ({})).then((d) => ({ ok: r.ok, d })))
-      .then(({ ok, d }) => {
+      .then((r) => r.json().catch((err) => { if (err && err.name === "AbortError") throw err; return {}; }).then((d) => ({ ok: r.ok, code: r.status, d })))
+      .then(({ ok, code, d }) => {
         if (ok && d && d.ok) { showDone(); return; }
         setBusy(false);
-        fail((d && d.error) ? String(d.error) : "Something went wrong.");
+        fail(reason(code, d));
       })
-      .catch(() => {
+      .catch((err) => {
         setBusy(false);
-        fail("That didn't go through. Check your connection and try again.");
-      });
+        fail(err && err.name === "AbortError"
+          ? "That took too long to go through. Try again in a moment."
+          : "That didn’t go through. Check your connection and try again.");
+      })
+      .finally(() => clearTimeout(timer));
   });
 })();

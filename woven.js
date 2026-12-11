@@ -114,22 +114,24 @@
 
     const line = y + Math.min(240, window.innerHeight * 0.3);
     const active = sections.findLast(({ top }) => top <= line)?.link;
-    if (active && active !== currentLink) {
-      currentLink?.removeAttribute("aria-current");
-      active.setAttribute("aria-current", "location");
-      currentLink = active;
-    }
 
-    if (!darkBand) return;
-    const band = darkBand.getBoundingClientRect();
-    const elements = list.hidden ? [] : links.map(({ link }) => link);
-    if (window.innerWidth > 960) elements.unshift(trigger);
-    else trigger.classList.remove("index-light");
+    // Read every position first, then write, so a scroll frame costs one layout.
+    const band = darkBand ? darkBand.getBoundingClientRect() : null;
+    const elements = band && !list.hidden ? links.map(({ link }) => link) : [];
+    if (band && window.innerWidth > 960) elements.unshift(trigger);
     const colors = elements.map((element) => {
       const rect = element.getBoundingClientRect();
       const midpoint = rect.top + rect.height / 2;
       return midpoint >= band.top && midpoint <= band.bottom;
     });
+
+    if (active && active !== currentLink) {
+      currentLink?.removeAttribute("aria-current");
+      active.setAttribute("aria-current", "location");
+      currentLink = active;
+    }
+    if (!band) return;
+    if (window.innerWidth <= 960) trigger.classList.remove("index-light");
     elements.forEach((element, i) => element.classList.toggle("index-light", colors[i]));
   }
 

@@ -40,30 +40,6 @@
       io.observe(chain);
     } else chain.classList.add("in");
   }
-
-  /* Contact form: checks the fields; sends nothing until an endpoint is set. */
-  const form = document.getElementById("talk-form");
-  if (form) {
-    const status = document.getElementById("talk-status");
-    const msgs = { "f-email": "Write a work email, like name@company.com.", "f-co": "Add your company name.", "f-type": "Choose the one that fits best." };
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      let first = null;
-      for (const id of Object.keys(msgs)) {
-        const el = document.getElementById(id), ok = el.checkValidity();
-        el.setAttribute("aria-invalid", ok ? "false" : "true");
-        document.getElementById(id + "-help").textContent = ok ? "" : msgs[id];
-        if (!ok && !first) first = el;
-      }
-      if (first) { first.focus(); status.textContent = ""; return; }
-      if (!form.dataset.endpoint) { status.textContent = "Nothing was sent: this form isn't connected yet. Write to contact@rampartpay.com instead."; return; }
-      const btn = form.querySelector("button"); btn.disabled = true; status.textContent = "Sending…";
-      fetch(form.dataset.endpoint, { method: "POST", body: new FormData(form) })
-        .then((r) => { status.textContent = r.ok ? "Thanks. We'll reply to " + document.getElementById("f-email").value.trim() + "." : "That didn't go through. Try again in a minute."; })
-        .catch(() => { status.textContent = "That didn't go through. Check your connection and try again."; })
-        .finally(() => { btn.disabled = false; });
-    });
-  }
 })();
 
 (() => {
